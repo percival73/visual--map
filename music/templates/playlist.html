@@ -1,0 +1,230 @@
+{% load static %}
+{% load widget_tweaks %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Music Player</title>
+
+    <!-- Boxicons -->
+    <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style7.css' %}">
+
+    <style>
+
+    </style>
+
+</head>
+<body>
+    <div id="mobileLanding" class="mobile-landing">
+    <div class="landing-content">
+        <h1>🎵 برای بهترین تجربه</h1>
+        <p>لطفاً گوشی خود را به حالت <strong>افقی</strong> بچرخانید.</p>
+        <button id="continueBtn" class="landing-btn">ادامه دادن</button>
+    </div>
+    </div>
+
+    <div class="back">
+{##}
+{#        <!-- Background Video -->#}
+{#        <video loop autoplay muted class="background-blur">#}
+{#            <source src="{{ playlist.visual.url }}" type="video/mp4">#}
+{#        </video>#}
+
+        <!-- ===== ویدیوی اصلی (روی آن) ===== -->
+        <video loop autoplay muted class="background">
+            <source src="{{ playlist.visual.url }}" type="video/mp4">
+        </video>
+
+        <div class="logo">
+            <a href="/" class="home-logo">
+                <img src="{% static 'img/logo copy.png' %}">
+            </a>
+        </div>
+
+        <!-- Music Player -->
+        <div class="player">
+            <div class="song-info">
+                <h3 class="song-title">Song 1</h3>
+                <p class="song-status">Ready to play</p>
+            </div>
+
+            <div class="progress-section">
+                <div class="time-row">
+                    <span class="current-time">00:00</span>
+                    <span class="end-value-music">00:00</span>
+                </div>
+                <input type="range" class="progress-bar" min="0" max="100" value="0" step="0.1">
+            </div>
+
+            <div class="controls">
+                <button class="control-btn prev-btn">
+                    <i class='bx bx-skip-previous-circle'></i>
+                </button>
+                <button class="control-btn play-btn">
+                    <i class='bx bx-play-circle'></i>
+                </button>
+                <button class="control-btn next-btn">
+                    <i class='bx bx-skip-next-circle'></i>
+                </button>
+            </div>
+
+            <div class="volume-section">
+                <button class="volume-btn">
+                    <i class='bx bx-volume-full'></i>
+                </button>
+                <input type="range" class="sound-bar" min="0" max="100" value="70" step="1">
+            </div>
+        </div>
+    </div>
+
+    <audio id="music"></audio>
+
+    <!-- دکمه دایره‌ای سه خط -->
+    <div class="slider-toggle-btn" id="sliderToggleBtn">
+        <i class='bx bx-menu-alt-right'></i>
+    </div>
+
+    <!-- دکمه قفل -->
+    <button id="lockBtn">
+        <i class="bx bx-lock-open"></i>
+    </button>
+
+
+        <i class="bx bx-home"></i>
+    </a>
+
+    <!-- اسلایدر -->
+    <aside class="slider" id="slider">
+        <div class="slider-window">
+            <div class="slides-wrapper" id="mySlider">
+                <!-- صفحه 1: لیست آهنگ‌ها (Next Up) -->
+                <div class="slide">
+                    <div class="header">
+                        <h3>Next Up</h3>
+                        <p>{{ songs|length }} tracks</p>
+                    </div>
+                    <ul class="shombol">
+                        {% for song in songs %}
+                        <li class="songs" data-song-id="{{ song.id }}" data-playlist-id="{{ playlist.id }}">
+                            <a href="#" class="song-link" data-song-id="{{ song.id }}">
+                                <img src="{{ song.cover.url }}" class="cover-song" alt="{{ song.title }}" style="width:80px;height: 78px;">
+                                <div class="info-song">
+                                    <h2>{{ song.title }}</h2>
+                                    <p>{{ song.artist }}</p>
+                                </div>
+                            </a>
+                            <div class="icons">
+                                <a href="#" class="like" data-song-id="{{ song.id }}" data-playlist-id="{{ playlist.id }}">
+                                    <i class="bx bx-like"></i>
+                                </a>
+                                <a href="#" class="dislike" data-song-id="{{ song.id }}" data-playlist-id="{{ playlist.id }}">
+                                    <i class="bx bx-dislike"></i>
+                                </a>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- صفحه 2: لیست پلی‌لیست‌ها (اختیاری) -->
+                <div class="slide page2">
+                    <div class="header">
+                        <h3>Playlists</h3>
+                        <p>{{ all_playlists|length }} playlists</p>
+                    </div>
+                    <ul class="shombol">
+                        {% for pl in all_playlists %}
+                        <li class="songs">
+                            <a href="{% url 'music:playlist' pl.id %}" class="playlist-link">
+                                <img src="{{ pl.cover.url }}" class="cover-song" alt="{{ pl.title }}" style="width:80px;height:78px;">
+                                <div class="info-song" style="margin-left: 10px;">
+                                    <h2>{{ pl.title }}</h2>
+                                    <p>{{ pl.description|default:"بدون توضیحات" }}</p>
+                                </div>
+                                <div class="icons">
+                                    <i class="bx bx-right-arrow-alt"></i>
+                                </div>
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- صفحه 3: نظرات -->
+                <div class="slide page3">
+                    <div class="header">
+                        <h3>Comments</h3>
+                    </div>
+
+                    <!-- نمایش نظرات موجود -->
+                    <div class="comments-list">
+                        {% for comment in comments %}
+                        <div class="comment persian">
+                            <div class="c1">
+                                <span class="user-prefix">{{ comment.user.username }} say :</span>
+                                <bdi class="persian-text">{{ comment.body }}</bdi>
+                            </div>
+                            <!-- نمایش ریپلی‌ها -->
+                            {% for reply in comment.replies.all %}
+                            <div class="reply" style="margin-right: 20px; font-size: 0.9em; color: #ccc; border-top: 1px solid #444; padding-top: 5px; margin-top: 5px;">
+                                <span class="user-prefix">{{ reply.user.username }} :</span>
+                                <bdi class="persian-text">{{ reply.body }}</bdi>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% empty %}
+                        <p style="color: #aaa; padding: 10px;">هنوز نظری ثبت نشده است.</p>
+                        {% endfor %}
+                    </div>
+
+                    <!-- فرم ارسال نظر -->
+                    <form method="post" id="commentForm" class="send1">
+                        {% csrf_token %}
+                        {{ comment_form.body|add_class:"area" }}
+{#                        <textarea name="text" class="area" placeholder="what you want to say ... " maxlength="350" required></textarea>#}
+                        <button class="btn" type="submit">  comment</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="slider-nav">
+            <button class="nav-btn prev-slide">
+                <i class='bx bx-chevron-left'></i>
+            </button>
+            <div class="pagination-dots">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+            <button class="nav-btn next-slide">
+                <i class='bx bx-chevron-right'></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- اوورلی برای موبایل و تبلت -->
+    <div id="mobileOverlay"></div>
+
+    <!-- ========== انتقال داده‌های بک‌اند به JS ========== -->
+    <script id="songs-data" type="application/json">
+        {{ songs_json|safe }}
+    </script>
+    <script>
+        // دریافت CSRF token از قالب
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        // دریافت لیست آهنگ‌ها از data attribute
+        const songsData = JSON.parse(document.getElementById('songs-data').textContent);
+        // آیدی پلی‌لیست فعلی (برای استفاده در جاهای دیگر)
+        const currentPlaylistId = {{ playlist.id }};
+    </script>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
+
+
+

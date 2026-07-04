@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Security</title>
+
+  <link rel="stylesheet" href="{% static 'css/style4.css' %}" />
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<header class="heade">
+    <div class="header-container">
+        <!-- لوگو / برند با کلاس جدید برای کنترل بهتر -->
+        <div class="brand">
+            <a href="/" class="brand-link">
+                <img src="{% static 'img/logo copy.png' %}" class="brand-logo" alt="logo">
+            </a>
+        </div>
+
+        <!-- بخش راست هدر (دکمه‌ها / پروفایل) -->
+        <div class="header-actions">
+            <a href="https://donofa.com/30MAPFAMILY/" target="_blank">
+            <button class="button-85 support-btn" role="button">حمایت کنید</button>
+            </a>
+            {% if request.user.is_authenticated %}
+                <div class="user-profile">
+                    <a href="{% url 'account:personal' %}" class="profile-link">
+                        <i class="bx bx-user-circle"></i>
+                        <span class="username">{{ request.user.username }}</span>
+                    </a>
+                </div>
+                <a href="{% url 'account:logout' %}" class="btn-logout">
+                    <i class="bx bx-log-out"></i>
+                    <span>خروج</span>
+                </a>
+            {% else %}
+                <a href="{% url 'account:login' %}" class="btn-login">
+                    <i class="bx bx-log-in"></i>
+                    <span>ورود</span>
+                </a>
+                <a href="{% url 'account:register' %}" class="btn-register">
+                    <span>عضویت</span>
+                    <i class="bx bx-chevron-right"></i>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<div class="abbas">
+    <h1 style="color: #8DAEFF">30FREQUENCY</h1>
+    <p style="color: white">Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptatum dolore quasi <br>
+        adipisci doloribus hic modi! Distinctio nihil modi dignissimos ut!</p>
+</div>
+
+<div class="row1">
+    {% for playlist in playlists %}
+    <div class="cards">
+        <div class="card-wrapper">
+            <a href="{% url 'music:playlist' playlist.id %}" class="card-link">
+                <div class="image-container">
+                    {% if playlist.cover %}
+                        <img class="babak" src="{{ playlist.cover.url }}" alt="{{ playlist.title }}">
+                        <div class="play-button">
+                            <i class="bx bx-play" style="margin-top: 1px"></i>
+                        </div>
+                    {% else %}
+                        <div class="babak no-image">No Image</div>
+                    {% endif %}
+                </div>
+            </a>
+            <div class="info">
+                <a href="{% url 'music:playlist' playlist.id %}" class="info-link" style="color: #8DAEFF">
+                    <h3>{{ playlist.title }}</h3>
+                </a>
+                <a href="{% url 'music:playlist' playlist.id %}" class="info-link">
+                    <p style="color: white">{{ playlist.description }}</p>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+<script>
+    // راه‌اندازی و تنظیمات اسکرول نرم
+    const lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smooth: true,
+        wheelMultiplier: 1,
+        smoothTouch: false,
+    });
+
+    function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+</script>
+
+</body>
+</html>

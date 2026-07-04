@@ -1,0 +1,11 @@
+Django~=6.0.5
+pillow
+django-multi-captcha-admin
+django-robots
+django-simple-captcha
+django-summernote
+django-taggit
+django-utils-six
+faker
+django-compressor
+django-debug-toolbar

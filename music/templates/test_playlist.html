@@ -1,0 +1,164 @@
+<!-- templates/test_playlist.html -->
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست لایک و دیسلایک</title>
+    <style>
+        body {
+            font-family: Tahoma, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .song-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .song-info h3 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+        .song-info p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .status {
+            font-size: 12px;
+            margin-top: 8px;
+            color: #888;
+        }
+        .buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-like, .btn-dislike {
+            font-size: 25px;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-like {
+            background: #e0f2e0;
+            color: #4CAF50;
+        }
+        .btn-like:hover {
+            background: #4CAF50;
+            color: white;
+        }
+        .btn-dislike {
+            background: #ffe0e0;
+            color: #f44336;
+        }
+        .btn-dislike:hover {
+            background: #f44336;
+            color: white;
+        }
+        .active-like {
+            background: #4CAF50;
+            color: white;
+        }
+        .active-dislike {
+            background: #f44336;
+            color: white;
+        }
+        .alert {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        hr {
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 تست مکانیزم لایک و دیسلایک</h1>
+        <p style="text-align: center; color: #666;">روی دکمه‌ها کلیک کن و وضعیت رو ببین</p>
+        <hr>
+
+        {% if songs %}
+            {% for song in songs %}
+                {% with user_like=song.likes.filter|first %}
+                <div class="song-card">
+                    <div class="song-info">
+                        <h3>{{ song.title }}</h3>
+                        <p>{{ song.artist|default:"خواننده نامشخص" }}</p>
+                        <div class="status">
+                            {% if user_like %}
+                                وضعیت فعلی شما:
+                                {% if user_like.related_type == 'like' %}
+                                    <span style="color: #4CAF50;">✅ لایک کرده‌اید</span>
+                                {% else %}
+                                    <span style="color: #f44336;">❌ دیسلایک کرده‌اید</span>
+                                {% endif %}
+                            {% else %}
+                                <span style="color: #888;">⚪ هنوز نظری نداده‌اید</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="buttons">
+                        <form method="post" action="{% url 'music:like_song' song.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="related_type" value="like">
+                            <button type="submit" class="btn-like {% if user_like.related_type == 'like' %}active-like{% endif %}">
+                                👍
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'music:like_song' song.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="related_type" value="dislike">
+                            <button type="submit" class="btn-dislike {% if user_like.related_type == 'dislike' %}active-dislike{% endif %}">
+                                👎
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endwith %}
+            {% endfor %}
+        {% else %}
+            <div class="alert">
+                ⚠️ هنوز آهنگی در دیتابیس وجود ندارد!
+                <br><br>
+                <a href="/admin/myapp/song/add/" target="_blank" style="background: #007bff; color: white; padding: 8px 16px; text-decoration: none; border-radius: 5px;">
+                    ➕ افزودن آهنگ تست
+                </a>
+            </div>
+        {% endif %}
+
+        <hr>
+        <div class="footer">
+            💡 نکته: هر بار روی دکمه کلیک کنی، وضعیت عوض میشه.<br>
+            بعد از تست به <strong>ادمین پنل → Like</strong> برو و رکوردها رو ببین.
+        </div>
+    </div>
+</body>
+</html>

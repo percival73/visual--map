@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Security</title>
+
+  <link rel="stylesheet" href="{% static 'css/style3.css' %}" />
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+  <div class="layout">
+
+    <!-- ===== دکمه همبرگر برای موبایل ===== -->
+    <button class="menu-toggle" id="menuToggle">
+      <i class="bx bx-menu"></i>
+    </button>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="side-header" id="sidebar">
+      <a href="#" class="link-header">
+        <i class="bx bx-user-hexagon" style="font-size: 27px;"></i>
+        Account Settings
+      </a>
+      <a href="{% url 'music:home' %}" class="link-header" style="margin-top: 40px;">
+        <i class="bx bx-home" style="font-size: 27px;"></i>
+        Home Page
+      </a>
+      <div class="prof">
+        <p class="users">
+          <i class="bx bx-user-circle" style="font-size: 30px;"></i>
+          {{ request.user.username }}
+        </p>
+        <p class="finghil">Pro Member</p>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content" id="mainContent">
+      <div class="header">
+        <h1>Account Security</h1>
+        <p>Manage your personal information and login credentials.</p>
+      </div>
+
+      <!-- نمایش خطاهای کلی فرم -->
+      {% if form.non_field_errors %}
+      <div class="error-messages">
+        {% for error in form.non_field_errors %}
+          <p class="error">{{ error }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- ===== فرم اصلی ===== -->
+      <form method="post" action="{% url 'account:personal' %}" class="main-form">
+        {% csrf_token %}
+
+        <!-- SECTION 1: PUBLIC PROFILE -->
+        <section class="sec">
+          <h2 class="sec-title">Public Profile</h2>
+          <p class="sec-subtitle">This information will be displayed on your curator page.</p>
+
+          <div class="form">
+            <!-- Username -->
+            <div class="inputbox">
+              <label for="{{ form.username.id_for_label }}">Username</label>
+              {{ form.username }}
+              {% if form.username.errors %}
+                <small class="error-text">{{ form.username.errors.0 }}</small>
+              {% endif %}
+            </div>
+
+            <!-- Email -->
+            <div class="inputbox">
+              <label>Email (Read-only)</label>
+              <input type="email" class="user" value="{{ request.user.email }}" disabled />
+              <small class="help-text">Email cannot be changed</small>
+            </div>
+
+            <!-- Bio -->
+            <div class="inputbox full-width">
+              <label for="{{ form.bio.id_for_label }}">Short Bio</label>
+              {{ form.bio }}
+              {% if form.bio.errors %}
+                <small class="error-text">{{ form.bio.errors.0 }}</small>
+              {% endif %}
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: CHANGE PASSWORD -->
+        <section class="sec sec-gap">
+          <h2 class="sec-title">Change Password</h2>
+          <p class="sec-subtitle">Update your password to keep your account secure.</p>
+
+          <div class="password-grid">
+            <!-- Current Password -->
+            <div class="field password-wrapper">
+              <label for="id_current_password">Current Password</label>
+              <input type="password" name="current_password" id="id_current_password" class="user" placeholder="Current Password" />
+              <i class="bx bx-hide toggle-password"></i>
+              {% if form.current_password.errors %}
+                <small class="error-text">{{ form.current_password.errors.0 }}</small>
+              {% endif %}
+            </div>
+
+            <!-- New Password -->
+            <div class="field password-wrapper">
+              <label for="id_new_password">New Password</label>
+              <input type="password" name="new_password" id="id_new_password" class="user" placeholder="New Password" />
+              <i class="bx bx-hide toggle-password"></i>
+              {% if form.new_password.errors %}
+                <small class="error-text">{{ form.new_password.errors.0 }}</small>
+              {% endif %}
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="field password-wrapper" style="grid-column: 1 / 2;">
+              <label for="id_confrim_new_password">Confirm New Password</label>
+              <input type="password" name="confrim_new_password" id="id_confrim_new_password" class="user" placeholder="Confirm New Password" />
+              <i class="bx bx-hide toggle-password"></i>
+              {% if form.confrim_new_password.errors %}
+                <small class="error-text">{{ form.confrim_new_password.errors.0 }}</small>
+              {% endif %}
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== دکمه ذخیره ===== -->
+        <div class="form-actions">
+          <button type="submit" class="btn btn-large">
+            <i class="bx bx-save"></i>
+            Save All Changes
+          </button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- ===== جاوااسکریپت برای منو و آیکون چشم ===== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Toggle sidebar on mobile
+      const menuToggle = document.getElementById('menuToggle');
+      const sidebar = document.getElementById('sidebar');
+      const mainContent = document.getElementById('mainContent');
+
+      if (menuToggle) {
+        menuToggle.addEventListener('click', function() {
+          sidebar.classList.toggle('active');
+          mainContent.classList.toggle('shifted');
+        });
+      }
+
+      // Eye toggle for password fields
+      document.querySelectorAll('.toggle-password').forEach(function(icon) {
+        icon.addEventListener('click', function(e) {
+          e.preventDefault();
+          var input = this.parentElement.querySelector('input');
+          if (input) {
+            if (input.type === 'password') {
+              input.type = 'text';
+              this.classList.remove('bx-hide');
+              this.classList.add('bx-show');
+            } else {
+              input.type = 'password';
+              this.classList.remove('bx-show');
+              this.classList.add('bx-hide');
+            }
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

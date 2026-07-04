@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="stylesheet" href="{% static 'css/style2.css' %}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="wrapper-container">
+        <div class="logo">
+            <a href="/" class="home-logo">
+                <img src="{% static 'img/logo copy.png' %}" alt="Logo">
+            </a>
+        </div>
+
+        <div class="box">
+            <form method="post">
+                {% csrf_token %}
+                <h1>Begin your Experience.</h1>
+                <p>Create an account to join the sound collective.</p>
+
+                {# نمایش خطاهای عمومی #}
+                {% if form.non_field_errors %}
+                    <div class="general-error">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {# فیلد یوزرنیم #}
+                <div class="inp">
+                    {{ form.username }}
+                    <i class="bx bx-at main-icon"></i>
+                    {% if form.username.errors %}
+                        <div class="field-error">
+                            {% for error in form.username.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# فیلد ایمیل #}
+                <div class="inp">
+                    {{ form.email }}
+                    <i class="bx bx-envelope main-icon"></i>
+                    {% if form.email.errors %}
+                        <div class="field-error">
+                            {% for error in form.email.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# فیلد پسورد اصلی #}
+                <div class="inp">
+                    {{ form.password1 }}
+                    <i class="bx bx-lock main-icon"></i>
+                    <i class="bx bx-hide toggle-password" id="togglePassword1"></i>
+                    {% if form.password1.errors %}
+                        <div class="field-error">
+                            {% for error in form.password1.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# فیلد تکرار پسورد #}
+                <div class="inp">
+                    {{ form.password2 }}
+                    <i class="bx bx-check-circle main-icon"></i>
+                    <i class="bx bx-hide toggle-password" id="togglePassword2"></i>
+                    {% if form.password2.errors %}
+                        <div class="field-error">
+                            {% for error in form.password2.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn">
+                    Create Account
+                    <i class="bx bx-user-plus"></i>
+                </button>
+
+                <div class="log">
+                    <p>Already part of the collective?</p>
+                    <a href="{% url 'account:login' %}">Log in</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function setupPasswordToggle(toggleId, inputSelector) {
+            const toggleElement = document.querySelector(toggleId);
+            const inputElement = document.querySelector(inputSelector);
+
+            if (toggleElement && inputElement) {
+                toggleElement.addEventListener('click', function () {
+                    const type = inputElement.getAttribute('type') === 'password' ? 'text' : 'password';
+                    inputElement.setAttribute('type', type);
+
+                    this.classList.toggle('bx-show');
+                    this.classList.toggle('bx-hide');
+                });
+            }
+        }
+
+        // فعالسازی برای پسورد اول و دوم رندر شده توسط جنگو
+        setupPasswordToggle('#togglePassword1', 'input[name="password1"]');
+        setupPasswordToggle('#togglePassword2', 'input[name="password2"]');
+    </script>
+</body>
+</html>
